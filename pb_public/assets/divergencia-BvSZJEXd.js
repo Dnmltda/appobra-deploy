@@ -1,0 +1,1 @@
+const o=["Contagem diferente do sistema","Quebra ou dano","Sumiço ou furto","Vencido ou estragado","Uso sem registro","Erro de lançamento","Outro"],e=["Inventário","Ajuste de Estoque","Perda"],r="Administrador, Diretoria, Gerência ou Engenheiro";export{o as M,r as Q,e as T};
