@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { MotionConfig, motion } from 'framer-motion';
 import { Helmet } from 'react-helmet';
 import { Route, Routes, BrowserRouter as Router, Navigate, useSearchParams, useLocation, Link as RouterLink } from 'react-router-dom';
@@ -27,57 +27,71 @@ import Header from '@/components/Header.jsx';
 
 import SplashScreen from '@/pages/SplashScreen.jsx';
 import LoginPage from '@/pages/LoginPage.jsx';
-import DashboardPage from '@/pages/DashboardPage.jsx';
-import EmployeeManagement from '@/pages/EmployeeManagement.jsx';
-import TrainingTracker from '@/pages/TrainingTracker.jsx';
-import ProjectManagement from '@/pages/ProjectManagement.jsx';
-import SuppliersManagement from '@/pages/SuppliersManagement.jsx';
-import SettingsPage from '@/pages/SettingsPage.jsx';
-import PaginaNotificacoes from '@/pages/PaginaNotificacoes.jsx';
-import MinhasMovimentacoesPage from '@/pages/MinhasMovimentacoesPage.jsx';
-import UserProfilePage from '@/pages/UserProfilePage.jsx';
-import AdminSecurityPanel from '@/pages/AdminSecurityPanel.jsx';
-import AuditPage from '@/pages/AuditPage.jsx';
+// Cada tela só é baixada quando a pessoa abre (o app abria baixando as 47 de uma vez).
+// Se o app foi atualizado enquanto estava aberto, a tela antiga não existe mais no
+// servidor: recarrega uma vez para pegar a versão nova, em vez de mostrar erro.
+const carregar = (abrir) => lazy(() => abrir().then((m) => {
+  try { sessionStorage.removeItem('appobra_recarregou'); } catch (_) { /* sem sessionStorage */ }
+  return m;
+}).catch((err) => {
+  let ja = false;
+  try { ja = sessionStorage.getItem('appobra_recarregou') === '1'; sessionStorage.setItem('appobra_recarregou', '1'); } catch (_) { ja = true; }
+  if (!ja) { window.location.reload(); return new Promise(() => {}); }
+  throw err;
+}));
 
-import ReportsPage from '@/pages/ReportsPage.jsx';
-import QRCodeModule from '@/pages/QRCodeModule.jsx';
-import LossesGainsModule from '@/pages/LossesGainsModule.jsx';
-import DocumentsCentralPage from '@/pages/DocumentsCentralPage.jsx';
+const DashboardPage = carregar(() => import('@/pages/DashboardPage.jsx'));
+const EmployeeManagement = carregar(() => import('@/pages/EmployeeManagement.jsx'));
+const TrainingTracker = carregar(() => import('@/pages/TrainingTracker.jsx'));
+const ProjectManagement = carregar(() => import('@/pages/ProjectManagement.jsx'));
+const SuppliersManagement = carregar(() => import('@/pages/SuppliersManagement.jsx'));
+const SettingsPage = carregar(() => import('@/pages/SettingsPage.jsx'));
+const PaginaNotificacoes = carregar(() => import('@/pages/PaginaNotificacoes.jsx'));
+const MinhasMovimentacoesPage = carregar(() => import('@/pages/MinhasMovimentacoesPage.jsx'));
+const UserProfilePage = carregar(() => import('@/pages/UserProfilePage.jsx'));
+const AdminSecurityPanel = carregar(() => import('@/pages/AdminSecurityPanel.jsx'));
+const AuditPage = carregar(() => import('@/pages/AuditPage.jsx'));
 
-import ClientesPage from '@/pages/ClientesPage.jsx';
-import MateriaisPage from '@/pages/MateriaisPage.jsx';
-import PropostasPage from '@/pages/PropostasPage.jsx';
-import MovimentacoesPage from '@/pages/MovimentacoesPage.jsx';
-import EstoqueAlmoxarifadoPage from '@/pages/EstoqueAlmoxarifadoPage.jsx';
-import OcorrenciasPage from '@/pages/OcorrenciasPage.jsx';
-import SaldoFuncionarioPage from '@/pages/SaldoFuncionarioPage.jsx';
-import MateriaisObraPage from '@/pages/MateriaisObraPage.jsx';
-import EstoqueObrasPage from '@/pages/EstoqueObrasPage.jsx';
-import ObraPage from '@/pages/ObraPage.jsx';
-import ObraAndamentoPage from '@/pages/ObraAndamentoPage.jsx';
-import EquipamentosPage from '@/pages/EquipamentosPage.jsx';
-import EmpresasPage from '@/pages/EmpresasPage.jsx';
-import EmpresaDetalhesPage from '@/pages/EmpresaDetalhesPage.jsx';
-import ComprasPage from '@/pages/ComprasPage.jsx';
-import CompraDetalhesPage from '@/pages/CompraDetalhesPage.jsx';
-import SolicitacoesPage from '@/pages/SolicitacoesPage.jsx';
-import SolicitacaoDetalhesPage from '@/pages/SolicitacaoDetalhesPage.jsx';
-import UsuariosPage from '@/pages/UsuariosPage.jsx';
-import UsuarioDetalhesPage from '@/pages/UsuarioDetalhesPage.jsx';
+const ReportsPage = carregar(() => import('@/pages/ReportsPage.jsx'));
+const QRCodeModule = carregar(() => import('@/pages/QRCodeModule.jsx'));
+const LossesGainsModule = carregar(() => import('@/pages/LossesGainsModule.jsx'));
+const DocumentsCentralPage = carregar(() => import('@/pages/DocumentsCentralPage.jsx'));
 
-import DashboardFinanceiro from '@/pages/financeiro/DashboardFinanceiro.jsx';
-import ContasPagar from '@/pages/financeiro/ContasPagar.jsx';
+const ClientesPage = carregar(() => import('@/pages/ClientesPage.jsx'));
+const MateriaisPage = carregar(() => import('@/pages/MateriaisPage.jsx'));
+const PropostasPage = carregar(() => import('@/pages/PropostasPage.jsx'));
+const MovimentacoesPage = carregar(() => import('@/pages/MovimentacoesPage.jsx'));
+const EstoqueAlmoxarifadoPage = carregar(() => import('@/pages/EstoqueAlmoxarifadoPage.jsx'));
+const OcorrenciasPage = carregar(() => import('@/pages/OcorrenciasPage.jsx'));
+const SaldoFuncionarioPage = carregar(() => import('@/pages/SaldoFuncionarioPage.jsx'));
+const MateriaisObraPage = carregar(() => import('@/pages/MateriaisObraPage.jsx'));
+const EstoqueObrasPage = carregar(() => import('@/pages/EstoqueObrasPage.jsx'));
+const ObraPage = carregar(() => import('@/pages/ObraPage.jsx'));
+const ObraAndamentoPage = carregar(() => import('@/pages/ObraAndamentoPage.jsx'));
+const EquipamentosPage = carregar(() => import('@/pages/EquipamentosPage.jsx'));
+const EmpresasPage = carregar(() => import('@/pages/EmpresasPage.jsx'));
+const EmpresaDetalhesPage = carregar(() => import('@/pages/EmpresaDetalhesPage.jsx'));
+const ComprasPage = carregar(() => import('@/pages/ComprasPage.jsx'));
+const CompraDetalhesPage = carregar(() => import('@/pages/CompraDetalhesPage.jsx'));
+const SolicitacoesPage = carregar(() => import('@/pages/SolicitacoesPage.jsx'));
+const SolicitacaoDetalhesPage = carregar(() => import('@/pages/SolicitacaoDetalhesPage.jsx'));
+const UsuariosPage = carregar(() => import('@/pages/UsuariosPage.jsx'));
+const UsuarioDetalhesPage = carregar(() => import('@/pages/UsuarioDetalhesPage.jsx'));
 
-import TreinamentosPage from '@/pages/rh/TreinamentosPage.jsx';
-import EPIsPage from '@/pages/rh/EPIsPage.jsx';
-import EquipesPage from '@/pages/rh/EquipesPage.jsx';
-import DocumentosPage from '@/pages/rh/DocumentosPage.jsx';
+const DashboardFinanceiro = carregar(() => import('@/pages/financeiro/DashboardFinanceiro.jsx'));
+const ContasPagar = carregar(() => import('@/pages/financeiro/ContasPagar.jsx'));
 
-import VeiculosPage from '@/pages/frota/VeiculosPage.jsx';
-import FrotaDashboardPage from '@/pages/frota/FrotaDashboardPage.jsx';
-import AbastecimentosPage from '@/pages/frota/AbastecimentosPage.jsx';
-import ManutencoesFrotaPage from '@/pages/frota/ManutencoesFrotaPage.jsx';
+const TreinamentosPage = carregar(() => import('@/pages/rh/TreinamentosPage.jsx'));
+const EPIsPage = carregar(() => import('@/pages/rh/EPIsPage.jsx'));
+const EquipesPage = carregar(() => import('@/pages/rh/EquipesPage.jsx'));
+const DocumentosPage = carregar(() => import('@/pages/rh/DocumentosPage.jsx'));
+
+const VeiculosPage = carregar(() => import('@/pages/frota/VeiculosPage.jsx'));
+const FrotaDashboardPage = carregar(() => import('@/pages/frota/FrotaDashboardPage.jsx'));
+const AbastecimentosPage = carregar(() => import('@/pages/frota/AbastecimentosPage.jsx'));
+const ManutencoesFrotaPage = carregar(() => import('@/pages/frota/ManutencoesFrotaPage.jsx'));
 import { mensagemErro } from '@/lib/erros.js';
+import { t as traduzir } from '@/lib/translations.js';
 
 // ContasReceberPage: definido aqui em App.jsx (não em arquivo separado) porque
 // o editor manual do Horizons não permite criar arquivos novos, só editar existentes.
@@ -1028,6 +1042,51 @@ function AvisoVersaoNova() {
   return null;
 }
 
+// Enquanto a pessoa digita a senha, o painel (primeira tela depois do login) já
+// vai sendo baixado, sem atrasar a abertura do login.
+if (typeof window !== 'undefined') {
+  const adiantar = () => { import('@/pages/DashboardPage.jsx').catch(() => {}); };
+  window.addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || ((f) => f()))(adiantar), 1500));
+}
+
+// Se a tela não chegar (internet caiu, app atualizado), mostra o aviso com
+// "Recarregar" em vez de deixar o app inteiro em branco.
+class FalhaAoAbrirTela extends React.Component {
+  constructor(props) { super(props); this.state = { erro: false }; }
+  static getDerivedStateFromError() { return { erro: true }; }
+  componentDidCatch(err) { console.error('Falha ao abrir a tela:', err); }
+  render() {
+    if (!this.state.erro) return this.props.children;
+    return (
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 p-6 text-center" role="alert">
+        <AlertCircle className="h-8 w-8 text-destructive" />
+        <p className="font-medium">{traduzir('falhaAbrirTela')}</p>
+        <p className="text-sm text-muted-foreground">{traduzir('falhaAbrirTelaDica')}</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button onClick={() => window.location.reload()}>{traduzir('recarregar')}</Button>
+          <Button variant="outline" onClick={() => window.location.assign('/dashboard')}>{traduzir('irParaPainel')}</Button>
+        </div>
+      </div>
+    );
+  }
+}
+
+// Ao trocar de tela pelo menu, o aviso de falha da tela anterior some.
+function ProtecaoDaTela({ children }) {
+  const { pathname } = useLocation();
+  return <FalhaAoAbrirTela key={pathname}>{children}</FalhaAoAbrirTela>;
+}
+
+// Enquanto a tela é baixada.
+function CarregandoTela() {
+  return (
+    <div className="flex min-h-[50vh] items-center justify-center gap-2 text-muted-foreground" role="status">
+      <Loader2 className="h-5 w-5 animate-spin" />
+      <span>{traduzir('carregandoTela')}</span>
+    </div>
+  );
+}
+
 function App() {
   return (
     <CompanyProvider>
@@ -1037,6 +1096,8 @@ function App() {
           <Router>
             <ScrollToTop />
             <EntradaTela>
+            <ProtecaoDaTela>
+            <Suspense fallback={<CarregandoTela />}>
             <Routes>
               <Route path="/" element={<SplashScreen />} />
               <Route path="/login" element={<LoginPage />} />
@@ -1112,6 +1173,8 @@ function App() {
               {/* Catch-all */}
               <Route path="*" element={<PaginaNaoEncontrada />} />
             </Routes>
+            </Suspense>
+            </ProtecaoDaTela>
             </EntradaTela>
             <Toaster position="top-right" richColors />
             <AvisoVersaoNova />
