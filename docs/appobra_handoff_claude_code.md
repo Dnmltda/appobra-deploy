@@ -312,6 +312,20 @@
   "disponível" e o que apontava para quem saiu em branco. O que ela fez sai no log (`[limpeza-dnm-obras]`).
   Testada localmente na Empresa A depois da bateria do servidor: outras empresas idênticas, não roda de novo, e
   depois dela MOV-2026-0001, o estoque e o ID 02 do próximo funcionário funcionam.
+- **PR #31 em produção (Fly v36, snapshot `vs_g44DA17o5BocV16bQON7`).**
+- **PR #32 (arquivado congelado):** `pb_hooks/arquivado-congelado.pb.js`. Cadastro excluído (arquivado) não aceita
+  mais alteração pela API (403, tentativa registrada); quem estava arquivado e ainda "Ativo" passou a "Inativo".
+- **PR #33 (CNPJ do fornecedor):** o mesmo CNPJ com ou sem pontuação conta como repetido (`codigos-unicos-lib.js`).
+- **PR #34 (abrir mais rápido no celular):** telas carregadas sob demanda (`React.lazy`) em `frontend/src/App.jsx`;
+  login no 4G caiu de 5,0 s para 1,6 s. Se uma parte da tela não baixar, recarrega uma vez e depois mostra
+  "Recarregar / Ir para o painel". Publicado na Hostinger em 02/12/2026.
+- **Backup diário fora do Fly (Diego, 02/12/2026):** `pb_hooks/backup-diario.pb.js`. Com os Secrets
+  `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET` (Cloudflare R2) o servidor
+  liga o backup automático do PocketBase: todo dia às 03:00 de Brasília (06:00 UTC), banco + arquivos, 7 cópias
+  (a mais antiga sai sozinha). Falhou: aviso no sino e e-mail para os titulares. Sem os Secrets nada muda (log
+  "backup externo desligado"). Atenção: com o armazenamento externo ligado, a tela de Backups do painel do
+  PocketBase passa a mostrar as cópias do R2 (as antigas do volume continuam no volume). Testado com um S3 simulado:
+  retenção, falha com aviso no sino e restauração (mesmos 1.303 registros, login OK na cópia restaurada).
 
 **Identidade visual DNM&LTDA, logo do APP OBRA e app instalável (23/10/2026, Claude Code)**
 - **Publicado na Hostinger em 23/10/2026:** PR #14 (merge 464f41e). Conferido no navegador: instalável sem erros,
@@ -562,6 +576,9 @@ Documentos: `docs/auditoria/2026-10-18-auditoria-completa.md` (relatório + "And
 ## 5. Pendente
 
 - **Publicar** (Cowork, `docs/PUBLICAR-COWORK.md`).
+- **Backup diário:** criar o bucket no Cloudflare R2, pôr os 4 Secrets `BACKUP_S3_*` no Fly, deploy e conferir
+  no dia seguinte a primeira cópia no R2 (log `[backup-diario] backup gravado`).
+- Ideias ainda não começadas: alerta de servidor fora do ar; deploy automático; telas escondidas no menu.
 - Etapa 5 — limpeza: unificar tabelas duplicadas e campos inglês/português (com migração de dados); QR Code
   gerado no app; "superadmin" como campo em vez do e-mail fixo. Melhor fazer **depois** de publicar.
 - Menores: estoque de EPI ainda calculado na tela; limite de tentativas de login no servidor; bug antigo do
